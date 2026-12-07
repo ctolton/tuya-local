@@ -1,0 +1,78 @@
+name: EV charger
+products:
+  - id: w348ligots4qo1rh
+    manufacturer: Lectron
+    model: 12A Portable Charger (J1772)
+entities:
+  - entity: sensor
+    translation_key: status
+    class: enum
+    icon: mdi:ev-station
+    dps:
+      - id: 3
+        name: sensor
+        type: string
+        mapping:
+          - dps_val: charger_charging
+            value: charging
+          - dps_val: charger_free
+            value: available
+          - dps_val: charger_insert
+            value: plugged_in
+          - dps_val: charger_wait
+            value: waiting
+          - dps_val: charger_pause
+            value: paused
+          - dps_val: charger_end
+            value: charged
+          - dps_val: charger_free_fault
+            value: fault_unplugged
+          - dps_val: charger_fault
+            value: fault
+
+  # DP 6 has 12 bytes. The first eight hold voltage, current, and power.
+  - entity: sensor
+    class: voltage
+    translation_key: voltage_x
+    translation_placeholders:
+      x: A
+    dps:
+      - id: 6
+        name: sensor
+        type: base64
+        optional: true
+        mask: "FFFF00000000000000000000"
+        unit: V
+        class: measurement
+        mapping:
+          - scale: 10
+
+  - entity: sensor
+    class: current
+    translation_key: current_x
+    translation_placeholders:
+      x: A
+    dps:
+      - id: 6
+        name: sensor
+        type: base64
+        optional: true
+        mask: "0000FFFFFF00000000000000"
+        unit: A
+        class: measurement
+        mapping:
+          - scale: 1000
+
+  - entity: sensor
+    class: power
+    translation_key: power_x
+    translation_placeholders:
+      x: A
+    dps:
+      - id: 6
+        name: sensor
+        type: base64
+        optional: true
+        mask: "0000000000FFFFFF00000000"
+        unit: W
+        class: measurement
